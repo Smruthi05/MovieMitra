@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Booking Confirmation</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <h2>Booking Details</h2>
+  <form id="bookingForm">
+    <!-- Movie details from the URL -->
+    <p><strong>Movie:</strong> <span id="movie-name"></span></p>
+    <p><strong>Price:</strong> ₹<span id="movie-price"></span></p>
+    <label for="name">Name:</label>
+    <input type="text" id="name" required><br><br>
+    
+    <label for="email">Email:</label>
+    <input type="email" id="email" required><br><br>
+    
+    <!-- User Inputs -->
+    <label for="tickets">Number of Tickets:</label>
+  
+    <input type="number" id="tickets" min="1" required><br><br>
+
+    <button type="submit" class="btn">Confirm Booking</button>
+  </form>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const movie = params.get('movie');
+    const price = parseFloat(params.get('price'));
+
+    document.getElementById('movie-name').textContent = movie;
+    document.getElementById('movie-price').textContent = price;
+
+    document.getElementById("bookingForm").addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const tickets = document.getElementById("tickets").value;
+      const total = tickets * price;
+
+      // Send booking data to Express backend
+      fetch('/confirm-booking', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          name: name,
+          email: email,
+          movie: movie,
+          tickets: tickets,
+          price: price,
+          total: total
+        })
+      })
+      .then(response => response.json())
+      .then(data => {
+        console.log(data.message);
+        window.location.href = `/confirm?name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&movie=${encodeURIComponent(movie)}&tickets=${tickets}&price=${price}&total=${total}`;
+
+        // Redirect to confirmation page with all data
+        
+      })
+      .catch(err => {
+        console.error("Error sending booking data:", err);
+      });
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Browse Movies</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #c43a3a;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .filters {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .filters select {
+      padding: 8px 12px;
+      font-size: 16px;
+    }
+
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .movie-card {
+      background-color: rgb(64, 163, 29);
+      padding: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      text-align: center;
+      border-radius: 8px;
+    }
+
+    .movie-card h3 {
+      margin-bottom: 5px;
+    }
+
+    .btn {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 16px;
+      background-color: #3498db;
+      color: rgb(110, 14, 14);
+      text-decoration: none;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Now Showing</h1>
+
+  <div class="filters">
+    <select id="language">
+      <option>All Languages</option>
+      <option>English</option>
+      <option>Hindi</option>
+      <option>Telugu</option>
+      <option>Tamil</option>
+    </select>
+
+    <select id="genre">
+      <option>All Genres</option>
+      <option>Action</option>
+      <option>Comedy</option>
+      <option>Drama</option>
+      <option>Thriller</option>
+    </select>
+
+    <select id="sort">
+      <option>Sort By</option>
+      <option value="price">Price</option>
+      <option value="rating">Rating</option>
+    </select>
+  </div>
+
+  <div class="movie-grid" id="movieGrid">
+    <!-- Movie cards will be generated dynamically -->
+  </div>
+
+  <script>
+    const movies = [
+      { name: "Inception", language: "English", genre: "Sci-Fi/Action", price: 250, rating: 8.8 },
+      { name: "Dangal", language: "Hindi", genre: "Drama/Sports", price: 200, rating: 8.4 },
+      { name: "RRR", language: "Telugu", genre: "Action/Drama", price: 220, rating: 8.0 },
+      { name: "Master", language: "Tamil", genre: "Action/Thriller", price: 190, rating: 7.8 },
+      { name: "Avengers: Endgame", language: "English", genre: "Action/Superhero", price: 280, rating: 8.4 },
+      { name: "3 Idiots", language: "Hindi", genre: "Comedy/Drama", price: 180, rating: 8.4 },
+      { name: "Pushpa: The Rise", language: "Telugu", genre: "Action/Drama", price: 210, rating: 7.6 },
+      { name: "Vikram", language: "Tamil", genre: "Action/Thriller", price: 200, rating: 8.0 },
+      { name: "Interstellar", language: "English", genre: "Sci-Fi/Drama", price: 250, rating: 8.6 },
+      { name: "Pathaan", language: "Hindi", genre: "Action/Spy", price: 230, rating: 6.9 },
+      { name: "Baahubali: The Beginning", language: "Telugu", genre: "Action/Fantasy", price: 240, rating: 8.0 },
+      { name: "KGF Chapter 2", language: "Telugu", genre: "Action", price: 260, rating: 8.4 },
+      { name: "The Dark Knight", language: "English", genre: "Action/Crime", price: 270, rating: 9.0 },
+      { name: "Chennai Express", language: "Hindi", genre: "Comedy/Romance", price: 180, rating: 6.1 },
+      { name: "Drishyam 2", language: "Hindi", genre: "Thriller/Drama", price: 220, rating: 7.8 }
+    ];
+
+    // Get name and email from URL (optional)
+    const params = new URLSearchParams(window.location.search);
+    const userName = params.get("name") || "";
+    const userEmail = params.get("email") || "";
+
+    // Combined filter and sort logic
+    function updateDisplay() {
+      const language = document.getElementById("language").value;
+      const genre = document.getElementById("genre").value;
+      const sortOption = document.getElementById("sort").value;
+
+      let filtered = movies;
+
+      if (language !== "All Languages") {
+        filtered = filtered.filter(movie => movie.language === language);
+      }
+
+      if (genre !== "All Genres") {
+        filtered = filtered.filter(movie => movie.genre.includes(genre));
+      }
+
+      if (sortOption === "price") {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (sortOption === "rating") {
+        filtered.sort((a, b) => b.rating - a.rating);
+      }
+
+      displayMovies(filtered);
+    }
+
+    // Display movies in grid
+    function displayMovies(list) {
+      const movieGrid = document.getElementById("movieGrid");
+      movieGrid.innerHTML = '';
+
+      list.forEach(movie => {
+        const movieCard = document.createElement("div");
+        movieCard.classList.add("movie-card");
+
+        movieCard.innerHTML = `
+          <h3>${movie.name}</h3>
+          <p>Language: ${movie.language}</p>
+          <p>Genre: ${movie.genre}</p>
+          <p>₹${movie.price}</p>
+          <p>Rating: ${movie.rating}</p>
+          <a href="booking?movie=${encodeURIComponent(movie.name)}&price=${movie.price}&name=${encodeURIComponent(userName)}&email=${encodeURIComponent(userEmail)}" class="btn">Book Now</a>
+        `;
+
+        movieGrid.appendChild(movieCard);
+      });
+    }
+
+    // Add event listeners
+    document.getElementById("language").addEventListener("change", updateDisplay);
+    document.getElementById("genre").addEventListener("change", updateDisplay);
+    document.getElementById("sort").addEventListener("change", updateDisplay);
+
+    // Initial render
+    displayMovies(movies);
+  </script>
+</body>
+</html>
